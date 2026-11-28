@@ -201,15 +201,23 @@ pip install -r requirements.txt
 
 The full `requirements.txt` includes the GUI, audio processing, faster-whisper and `qwen-tts`, but deliberately does not install torch. The lightweight `requirements-llama.txt` omits `qwen-tts` and torch because the llama-server engine handles Base-model clone requests. Linux can start the GUI with `run.sh`; however, the repository's managed llama.cpp downloader is Windows-specific, so on Linux use the PyTorch engine unless you have independently configured a compatible llama-server endpoint/setup.
 
-### 5. Start the GUI
+### 6. GPU-aware launcher (`launcher.sh`)
 
-From the project directory:
+The repository includes `launcher.sh` as an alternative to `run.sh`. It auto-detects your GPU type and applies the appropriate environment configuration before starting the GUI:
+
+| Detected GPU | What it does |
+|---|---|
+| **NVIDIA** (via `nvidia-smi`) | Proceeds with CUDA; no extra env vars needed. |
+| **AMD** (`/dev/kfd` or `lspci` shows AMD/Radeon) | Sets `HSA_OVERRIDE_GFX_VERSION=10.3.0` for RDNA2 compatibility (RX 6000 series / gfx103x). |
+| **Unknown** | Proceeds without GPU-specific overrides; the GUI's ROCm override can still be adjusted manually. |
+
+After detection, `launcher.sh` checks for a `.venv/` virtual environment and creates one with `/usr/bin/python3.12` if it does not exist (note: this is a hardcoded Python 3.12 path). It then activates the venv and starts `qwen_gui.py`.
 
 ```bash
-./run.sh
+./launcher.sh
 ```
 
-If the script is not executable, run `chmod +x run.sh` once, or start it with `bash run.sh`. It uses `.venv` (or `venv`) and launches the GUI; it does not install packages. The first faster-whisper transcription downloads its `base.en` model and needs an internet connection.
+This launcher is convenient for systems where you want automatic GPU detection without configuring environment variables manually. For full control, use `run.sh` and set `TTS_HSA` or other variables as described in the [Environment variables](#environment-variables) section above.
 
 ### Linux installation checklist
 
