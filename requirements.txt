@@ -5,7 +5,8 @@
 # (otherwise pip may replace your CUDA / ROCm build with a different one)
 #
 #   NVIDIA (CUDA, Windows + Linux):  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu126
-#   AMD ROCm (Linux):                pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
+#   AMD ROCm (Linux, RDNA2/gfx103x):  pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
+#                                     Requires HSA_OVERRIDE_GFX_VERSION=10.3.0 for RX 6000 series
 #   AMD RX 7000 / 9000 (Windows):    AMD's ROCm wheels from repo.radeon.com (see README, section 3)
 #   AMD RX 6000 / RDNA2 (Windows):   the prebuilt TheRock runtime (see README, section 4) - there torch is already in
 #                                    TheRock\.venv, install this file with:
