@@ -1,0 +1,43 @@
+# Changelog
+
+## 2026-11-28
+
+### Added
+- Added Linux GPU auto-detection and launch support for AMD ROCm and NVIDIA CUDA.
+- Added `launcher.sh` for automatic GPU detection, virtual-environment setup, and GUI startup.
+- Added detailed Linux launcher documentation in `LINUX_LAUNCHER.md`.
+- Added an installation and usage note for GPU-aware Linux launchers to `README.md`.
+
+### Changed
+- Updated `run.sh` with NVIDIA and AMD GPU detection and an RDNA2 ROCm compatibility override.
+- Updated the Linux documentation with CUDA, ROCm, and CPU setup instructions.
+- Reworked the README to reflect the current GUI implementation, voice modes, launch flow, and output layout.
+
+### Fixed
+- Added clearer launcher behavior and troubleshooting documentation for missing virtual environments and GPU configuration.
+
+## 2026-11-26
+
+### Added
+- Expanded Windows and Linux installation, usage, GPU, build, command-line, environment, and troubleshooting documentation.
+- Added detailed Slovak documentation and usage guidance.
+
+### Changed
+- Reworked the original README to match the current implementation.
+- Updated Windows launch and executable-build documentation.
+
+## 2026-11-23
+
+### Added
+- Added a GUI screenshot to the README.
+- Added or expanded the Slovak summary.
+
+### Fixed
+- Fixed copyright formatting in `LICENSE`.
+- Updated the copyright holder in `LICENSE`.
+
+## 2026-11-23 — Initial release
+
+### Added
+- Added the initial release of Starfield Voice Cloner.
+- Added voice cloning, voice design, preset-speaker, Creation Kit export, audio output, GPU, and GUI workflows.
