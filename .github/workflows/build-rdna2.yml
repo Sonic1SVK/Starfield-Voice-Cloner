@@ -65,6 +65,7 @@ jobs:
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
             --collect-all qwen_tts `
+            --exclude-module pythoncom --exclude-module pywintypes --exclude-module win32com --exclude-module win32api `
             --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager `
             @extra qwen_gui.py
           $spec = Get-Content StarfieldVoiceCloner-RDNA2.spec -Raw
