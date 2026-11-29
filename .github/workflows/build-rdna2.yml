@@ -49,6 +49,7 @@ jobs:
           $py = "C:\Python311\python.exe"
           $env:PYTHONPATH = $sitePkg
           $env:PATH = "C:\TheRock\build\dist\rocm\bin;C:\TheRock\ROCM_VLLM_RUNTIME\bin;$venvDir\Scripts;C:\Python311;$env:PATH"
+          & $py -c "import glob; [open(f, 'w', newline='').writelines([l for l in open(f) if l.strip()]) for f in glob.glob(r'$sitePkg\*.dist-info\RECORD')]"
           $extra = @("--paths", $sitePkg)
           $rocmBin = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter bin | Where-Object { Test-Path (Join-Path $_.FullName "amdhip64*.dll") } | Select-Object -First 1
           if ($rocmBin) {
