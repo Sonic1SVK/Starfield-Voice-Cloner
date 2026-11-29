@@ -14,34 +14,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11.9'
+      - name: Cache TheRock ROCm runtime & venv
+        id: cache-therock
+        uses: actions/cache@v4
+        with:
+          path: C:\TheRock
+          key: therock-rdna2-v2.2-${{ hashFiles('requirements.txt') }}
       - name: Setup C:\Python311 & Download prebuilt TheRock RDNA2 ROCm runtime
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $hostedPy = Split-Path (Get-Command python).Source
           Copy-Item -Path $hostedPy -Destination "C:\Python311" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "C:\TheRock" | Out-Null
-          gh release download V2.2 --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 -D C:\TheRock
-          cmd /c "copy /b C:\TheRock\the-rock-venv.tar.zst.part-01 + C:\TheRock\the-rock-venv.tar.zst.part-02 C:\TheRock\the-rock-venv.tar.zst"
-          cmd /c "copy /b C:\TheRock\therock-rocm-dist.tar.zst.part-01 + C:\TheRock\therock-rocm-dist.tar.zst.part-02 C:\TheRock\therock-rocm-dist.tar.zst"
-          7z x C:\TheRock\the-rock-venv.tar.zst -so | 7z x -si -ttar -oC:\TheRock
-          7z x C:\TheRock\therock-rocm-dist.tar.zst -so | 7z x -si -ttar -oC:\TheRock
-          7z x C:\TheRock\vllm-stack.tar.zst -so | 7z x -si -ttar -oC:\TheRock
-          Get-ChildItem -Path C:\TheRock -Depth 2
+          if ("${{ steps.cache-therock.outputs.cache-hit }}" -ne "true") {
+            New-Item -ItemType Directory -Force -Path "C:\TheRock" | Out-Null
+            gh release download V2.2 --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 -D C:\TheRock
+            cmd /c "copy /b C:\TheRock\the-rock-venv.tar.zst.part-01 + C:\TheRock\the-rock-venv.tar.zst.part-02 C:\TheRock\the-rock-venv.tar.zst"
+            cmd /c "copy /b C:\TheRock\therock-rocm-dist.tar.zst.part-01 + C:\TheRock\therock-rocm-dist.tar.zst.part-02 C:\TheRock\therock-rocm-dist.tar.zst"
+            7z x C:\TheRock\the-rock-venv.tar.zst -so | 7z x -si -ttar -oC:\TheRock
+            7z x C:\TheRock\therock-rocm-dist.tar.zst -so | 7z x -si -ttar -oC:\TheRock
+            7z x C:\TheRock\vllm-stack.tar.zst -so | 7z x -si -ttar -oC:\TheRock
+            Remove-Item C:\TheRock\*.tar.zst* -Force
+          }
       - name: Install Starfield Voice Cloner requirements & PyInstaller
+        if: steps.cache-therock.outputs.cache-hit != 'true'
         run: |
           $venvDir = Get-ChildItem -Path C:\TheRock -Recurse -Filter pyvenv.cfg | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
           if (-not $venvDir) { throw "pyvenv.cfg not found in C:\TheRock!" }
-          Write-Host "Found ROCm venv at: $venvDir"
           $sitePkg = Join-Path $venvDir "Lib\site-packages"
           $py = "C:\Python311\python.exe"
           $env:PYTHONPATH = $sitePkg
           $env:PATH = "C:\TheRock\build\dist\rocm\bin;C:\TheRock\ROCM_VLLM_RUNTIME\bin;$venvDir\Scripts;C:\Python311;$env:PATH"
-          $env:HSA_OVERRIDE_GFX_VERSION = "10.3.1"
-          & $py -c "import sys; sys.path.insert(0, r'$sitePkg'); import torch; print('TORCH:', torch.__version__, 'HIP:', torch.version.hip)"
           & $py -m pip install --target "$sitePkg" --upgrade pyinstaller
           & $py -m pip install --target "$sitePkg" --upgrade-strategy only-if-needed -r requirements.txt
-          & $py -c "import sys; sys.path.insert(0, r'$sitePkg'); import torch; print('TORCH AFTER PIP:', torch.__version__, 'HIP:', torch.version.hip)"
       - name: Build Portable RDNA2 EXE
         run: |
           $venvDir = Get-ChildItem -Path C:\TheRock -Recurse -Filter pyvenv.cfg | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
@@ -53,12 +58,10 @@ jobs:
           $extra = @("--paths", $sitePkg)
           $rocmBin = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter bin | Where-Object { Test-Path (Join-Path $_.FullName "amdhip64*.dll") } | Select-Object -First 1
           if ($rocmBin) {
-            Write-Host "Bundling ROCm DLLs from: $($rocmBin.FullName)"
             $extra += @("--add-binary", "$($rocmBin.FullName)\*.dll;.")
           }
           $rocblasLib = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter library | Where-Object { $_.FullName -like "*rocblas*" } | Select-Object -First 1
           if ($rocblasLib) {
-            Write-Host "Bundling rocBLAS library from: $($rocblasLib.FullName)"
             $extra += @("--add-data", "$($rocblasLib.FullName);rocblas\library")
           }
           & $py -m PyInstaller.utils.cliutils.makespec --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
