@@ -13,17 +13,17 @@ Voice new or missing **Starfield** dialogue locally with [Qwen3-TTS](https://git
 
 <img width="1074" height="1057" alt="Starfield Voice Cloner GUI" src="https://github.com/user-attachments/assets/1b2d962c-ad6f-4d3b-bba2-4b262101540b" />
 
-## Standalone Binaries (`llama-server` Edition — No Python Required)
+## Standalone Binaries (No Python Required)
 
-Pre-built **lightweight `llama-server` edition** packages are available on the **[Releases page](../../releases/latest)**:
+Pre-built standalone packages are available on the **[Releases page](../../releases/latest)**:
 
-- **Windows (`x64`):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe`.
-- **Linux (`x64`):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
-- **Windows AMD Radeon RX 6000 / RDNA2 (`x64`, Experimental Portable ROCm):** `StarfieldVoiceCloner-Windows-RDNA2.7z.001` (629 MB) — extract with 7-Zip and run `Launch_RDNA2.bat` (bundles TheRock ROCm 7.x PyTorch for RX 6600–6950 XT / RDNA2 with `HSA_OVERRIDE_GFX_VERSION=10.3.1`, no system-wide installation needed).
+- **Windows (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe` (supports Voice Modes **A** and **B-clone** via Vulkan/CUDA/CPU).
+- **Linux (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
+- **Windows AMD Radeon RX 6000 / RDNA2 (`x64` — Experimental Portable ROCm Build):** `StarfieldVoiceCloner-Windows-RDNA2.7z.001` (629 MB) — extract with **7-Zip** and run **`Launch_RDNA2.bat`**. Bundles prebuilt TheRock ROCm 7.x PyTorch and `rocblas` (`gfx1031`) kernels with `HSA_OVERRIDE_GFX_VERSION=10.3.1` for the entire RX 6000 series (RX 6600 – RX 6950 XT) without requiring a system-wide ROCm/Python installation.
 
-> **Important — Edition Differences (`llama-server` vs. Full PyTorch ROCm/CUDA):**
-> - **Standalone Releases (`llama-server` edition):** Ready to run out of the box without Python or PyTorch, supporting Voice Modes **A** (Clone) and **B-clone** via Vulkan/CUDA/CPU. However, `llama-server` inference is noticeably slower (~15 lines/min in benchmarks) and does not include Mode **C** or **VoiceDesign** sample generation.
-> - **Recommended for Maximum Speed (Full PyTorch ROCm / CUDA):** If you have an AMD Radeon (ROCm) or NVIDIA (CUDA) GPU, installing from Python source (see sections below) is roughly **2.5–3× faster** (~40+ lines/min on RX 6700 XT) and unlocks all voice modes (**A**, **B**, and **C**).
+> **Performance & Edition Notes:**
+> - **`llama-server` builds** work out of the box on almost any GPU/CPU, but inference is slower (~15 lines/min) and excludes Voice Mode **C** and **VoiceDesign** sample generation.
+> - **Full PyTorch ROCm / CUDA (or the Experimental RDNA2 Portable Build on RX 6000):** Runs roughly **2.5–3× faster** (~40+ lines/min on RX 6700 XT) and unlocks all voice modes (**A**, **B**, and **C**).
 
 ## Contents
 
