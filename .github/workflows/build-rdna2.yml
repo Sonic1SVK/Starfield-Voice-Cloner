@@ -24,9 +24,9 @@ jobs:
           gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "the-rock-venv.tar.zst" -D C:\TheRock
           gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "therock-rocm-dist.tar.zst" -D C:\TheRock
           gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "vllm-stack.tar.zst" -D C:\TheRock
-          tar -xf C:\TheRock\the-rock-venv.tar.zst -C C:\TheRock
-          tar -xf C:\TheRock\therock-rocm-dist.tar.zst -C C:\TheRock
-          tar -xf C:\TheRock\vllm-stack.tar.zst -C C:\TheRock
+          7z x C:\TheRock\the-rock-venv.tar.zst -so | 7z x -si -ttar -oC:\TheRock
+          7z x C:\TheRock\therock-rocm-dist.tar.zst -so | 7z x -si -ttar -oC:\TheRock
+          7z x C:\TheRock\vllm-stack.tar.zst -so | 7z x -si -ttar -oC:\TheRock
           Get-ChildItem -Path C:\TheRock -Depth 2
       - name: Install Starfield Voice Cloner requirements & PyInstaller
         run: |
