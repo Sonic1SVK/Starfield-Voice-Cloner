@@ -3,6 +3,10 @@ name: Build and Release (llama-server edition)
 on:
   push:
     branches: [ master, main ]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - ".github/workflows/build-rdna2.yml"
   workflow_dispatch:
 
 permissions:

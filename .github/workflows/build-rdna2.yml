@@ -61,12 +61,15 @@ jobs:
             Write-Host "Bundling rocBLAS library from: $($rocblasLib.FullName)"
             $extra += @("--add-data", "$($rocblasLib.FullName);rocblas\library")
           }
-          & $py -m PyInstaller --noconfirm --clean --onedir --windowed --recursion-limit 5000 --name StarfieldVoiceCloner-RDNA2 `
+          & $py -m PyInstaller.utils.cliutils.makespec --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
             --collect-all qwen_tts `
             --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager `
             @extra qwen_gui.py
+          $spec = Get-Content StarfieldVoiceCloner-RDNA2.spec -Raw
+          Set-Content StarfieldVoiceCloner-RDNA2.spec ("import sys; sys.setrecursionlimit(5000)`n" + $spec)
+          & $py -m PyInstaller --noconfirm --clean StarfieldVoiceCloner-RDNA2.spec
           Copy-Item README.md dist\StarfieldVoiceCloner-RDNA2\ -Force
           Copy-Item LICENSE dist\StarfieldVoiceCloner-RDNA2\ -Force
           $bat = "dist\StarfieldVoiceCloner-RDNA2\Launch_RDNA2.bat"
