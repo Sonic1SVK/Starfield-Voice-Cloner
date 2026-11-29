@@ -25,22 +25,30 @@ jobs:
           tar -xf C:\TheRock\the-rock-venv.tar.zst -C C:\TheRock
           tar -xf C:\TheRock\therock-rocm-dist.tar.zst -C C:\TheRock
           tar -xf C:\TheRock\vllm-stack.tar.zst -C C:\TheRock
+          Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object FullName
       - name: Install Starfield Voice Cloner requirements & PyInstaller
         run: |
-          $py = "C:\TheRock\.venv\Scripts\python.exe"
-          if (-not (Test-Path $py)) { $py = "python" }
+          $pyObj = Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object -First 1
+          if (-not $pyObj) { throw "TheRock python.exe not found!" }
+          $py = $pyObj.FullName
+          Write-Host "Using ROCm Python: $py"
+          & $py -c "import torch; print('TORCH:', torch.__version__, 'HIP:', torch.version.hip)"
           & $py -m pip install --upgrade pip pyinstaller
           & $py -m pip install --upgrade-strategy only-if-needed -r requirements.txt
+          & $py -c "import torch; print('TORCH AFTER PIP:', torch.__version__, 'HIP:', torch.version.hip)"
       - name: Build Portable RDNA2 EXE
         run: |
-          $py = "C:\TheRock\.venv\Scripts\python.exe"
-          if (-not (Test-Path $py)) { $py = "python" }
+          $py = (Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object -First 1).FullName
           $extra = @()
-          if (Test-Path "C:\TheRock\build\dist\rocm\bin") {
-            $extra += @("--add-binary", "C:\TheRock\build\dist\rocm\bin\*.dll;.")
+          $rocmBin = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter bin | Where-Object { Test-Path (Join-Path $_.FullName "amdhip64*.dll") } | Select-Object -First 1
+          if ($rocmBin) {
+            Write-Host "Bundling ROCm DLLs from: $($rocmBin.FullName)"
+            $extra += @("--add-binary", "$($rocmBin.FullName)\*.dll;.")
           }
-          if (Test-Path "C:\TheRock\ROCM_VLLM_RUNTIME\bin\rocblas\library") {
-            $extra += @("--add-data", "C:\TheRock\ROCM_VLLM_RUNTIME\bin\rocblas\library;rocblas\library")
+          $rocblasLib = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter library | Where-Object { $_.FullName -like "*rocblas*" } | Select-Object -First 1
+          if ($rocblasLib) {
+            Write-Host "Bundling rocBLAS library from: $($rocblasLib.FullName)"
+            $extra += @("--add-data", "$($rocblasLib.FullName);rocblas\library")
           }
           & $py -m PyInstaller --noconfirm --clean --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
