@@ -21,9 +21,9 @@ jobs:
           $hostedPy = Split-Path (Get-Command python).Source
           Copy-Item -Path $hostedPy -Destination "C:\Python311" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "C:\TheRock" | Out-Null
-          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "the-rock-venv.tar.zst" -D C:\TheRock
-          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "therock-rocm-dist.tar.zst" -D C:\TheRock
-          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "vllm-stack.tar.zst" -D C:\TheRock
+          gh release download V2.2 --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 -D C:\TheRock
+          cmd /c "copy /b C:\TheRock\the-rock-venv.tar.zst.part-01 + C:\TheRock\the-rock-venv.tar.zst.part-02 C:\TheRock\the-rock-venv.tar.zst"
+          cmd /c "copy /b C:\TheRock\therock-rocm-dist.tar.zst.part-01 + C:\TheRock\therock-rocm-dist.tar.zst.part-02 C:\TheRock\therock-rocm-dist.tar.zst"
           7z x C:\TheRock\the-rock-venv.tar.zst -so | 7z x -si -ttar -oC:\TheRock
           7z x C:\TheRock\therock-rocm-dist.tar.zst -so | 7z x -si -ttar -oC:\TheRock
           7z x C:\TheRock\vllm-stack.tar.zst -so | 7z x -si -ttar -oC:\TheRock
