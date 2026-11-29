@@ -14,10 +14,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11.9'
-      - name: Download prebuilt TheRock RDNA2 ROCm runtime
+      - name: Setup C:\Python311 & Download prebuilt TheRock RDNA2 ROCm runtime
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          $hostedPy = Split-Path (Get-Command python).Source
+          Copy-Item -Path $hostedPy -Destination "C:\Python311" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "C:\TheRock" | Out-Null
           gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "the-rock-venv.tar.zst" -D C:\TheRock
           gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "therock-rocm-dist.tar.zst" -D C:\TheRock
@@ -25,21 +27,29 @@ jobs:
           tar -xf C:\TheRock\the-rock-venv.tar.zst -C C:\TheRock
           tar -xf C:\TheRock\therock-rocm-dist.tar.zst -C C:\TheRock
           tar -xf C:\TheRock\vllm-stack.tar.zst -C C:\TheRock
-          Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object FullName
+          Get-ChildItem -Path C:\TheRock -Depth 2
       - name: Install Starfield Voice Cloner requirements & PyInstaller
         run: |
-          $pyObj = Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object -First 1
-          if (-not $pyObj) { throw "TheRock python.exe not found!" }
-          $py = $pyObj.FullName
-          Write-Host "Using ROCm Python: $py"
-          & $py -c "import torch; print('TORCH:', torch.__version__, 'HIP:', torch.version.hip)"
-          & $py -m pip install --upgrade pip pyinstaller
-          & $py -m pip install --upgrade-strategy only-if-needed -r requirements.txt
-          & $py -c "import torch; print('TORCH AFTER PIP:', torch.__version__, 'HIP:', torch.version.hip)"
+          $venvDir = Get-ChildItem -Path C:\TheRock -Recurse -Filter pyvenv.cfg | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
+          if (-not $venvDir) { throw "pyvenv.cfg not found in C:\TheRock!" }
+          Write-Host "Found ROCm venv at: $venvDir"
+          $sitePkg = Join-Path $venvDir "Lib\site-packages"
+          $py = "C:\Python311\python.exe"
+          $env:PYTHONPATH = $sitePkg
+          $env:PATH = "C:\TheRock\build\dist\rocm\bin;C:\TheRock\ROCM_VLLM_RUNTIME\bin;$venvDir\Scripts;C:\Python311;$env:PATH"
+          $env:HSA_OVERRIDE_GFX_VERSION = "10.3.1"
+          & $py -c "import sys; sys.path.insert(0, r'$sitePkg'); import torch; print('TORCH:', torch.__version__, 'HIP:', torch.version.hip)"
+          & $py -m pip install --target "$sitePkg" --upgrade pyinstaller
+          & $py -m pip install --target "$sitePkg" --upgrade-strategy only-if-needed -r requirements.txt
+          & $py -c "import sys; sys.path.insert(0, r'$sitePkg'); import torch; print('TORCH AFTER PIP:', torch.__version__, 'HIP:', torch.version.hip)"
       - name: Build Portable RDNA2 EXE
         run: |
-          $py = (Get-ChildItem -Path C:\TheRock -Recurse -Filter python.exe | Select-Object -First 1).FullName
-          $extra = @()
+          $venvDir = Get-ChildItem -Path C:\TheRock -Recurse -Filter pyvenv.cfg | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
+          $sitePkg = Join-Path $venvDir "Lib\site-packages"
+          $py = "C:\Python311\python.exe"
+          $env:PYTHONPATH = $sitePkg
+          $env:PATH = "C:\TheRock\build\dist\rocm\bin;C:\TheRock\ROCM_VLLM_RUNTIME\bin;$venvDir\Scripts;C:\Python311;$env:PATH"
+          $extra = @("--paths", $sitePkg)
           $rocmBin = Get-ChildItem -Path C:\TheRock -Recurse -Directory -Filter bin | Where-Object { Test-Path (Join-Path $_.FullName "amdhip64*.dll") } | Select-Object -First 1
           if ($rocmBin) {
             Write-Host "Bundling ROCm DLLs from: $($rocmBin.FullName)"
