@@ -13,6 +13,15 @@ Voice new or missing **Starfield** dialogue locally with [Qwen3-TTS](https://git
 
 <img width="1074" height="1057" alt="Starfield Voice Cloner GUI" src="https://github.com/user-attachments/assets/1b2d962c-ad6f-4d3b-bba2-4b262101540b" />
 
+## Standalone Binaries (No Python Required)
+
+Pre-built **llama-server edition** packages (supporting Voice Modes **A** and **B-clone** without installing Python or PyTorch) are available on the **[Releases page](../../releases/latest)**:
+
+- **Windows (`x64`):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe`.
+- **Linux (`x64`):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
+
+> **Note:** Voice Mode **C** (preset speakers) and generating new **VoiceDesign** samples require running from Python source with PyTorch installed (see sections below).
+
 ## Contents
 
 1. [Features](#features)
