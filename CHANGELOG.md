@@ -4,6 +4,7 @@
 
 ### Added
 - **Standalone Releases (`llama-server` Edition):** Added automated GitHub Actions CI/CD workflow (`.github/workflows/build.yml`) and Linux PyInstaller build script (`build_linux.sh`) producing standalone Windows (`x64`) and Linux (`x64`) archives without requiring Python or PyTorch.
+- **Experimental Portable Windows RDNA2 ROCm Build:** Added `build-rdna2.yml` workflow bundling TheRock ROCm 7.x PyTorch and `rocblas` kernels (`gfx1031`) with `Launch_RDNA2.bat` for AMD Radeon RX 6000 series GPUs.
 - **Documentation:** Clarified feature and performance differences between the standalone `llama-server` edition and the full PyTorch (ROCm / CUDA) installation in `README.md`.
 
 ## 2026-11-28
