@@ -61,7 +61,7 @@ jobs:
             Write-Host "Bundling rocBLAS library from: $($rocblasLib.FullName)"
             $extra += @("--add-data", "$($rocblasLib.FullName);rocblas\library")
           }
-          & $py -m PyInstaller --noconfirm --clean --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
+          & $py -m PyInstaller --noconfirm --clean --onedir --windowed --recursion-limit 5000 --name StarfieldVoiceCloner-RDNA2 `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
             --collect-all qwen_tts `
