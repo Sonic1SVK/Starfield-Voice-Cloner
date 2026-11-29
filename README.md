@@ -26,6 +26,7 @@ Pre-built standalone packages are available on the **[Releases page](../../relea
 > **Performance & Edition Notes:**
 > - **`llama-server` builds** work out of the box on almost any GPU/CPU, but inference is slower (~15 lines/min) and excludes Voice Mode **C** and **VoiceDesign** sample generation.
 > - **Full PyTorch ROCm / CUDA (or the Experimental RDNA2 Portable Build on RX 6000):** Runs roughly **2.5–3× faster** (~40+ lines/min on RX 6700 XT) and unlocks all voice modes (**A**, **B**, and **C**).
+> - **VRAM Protection & Minimum Requirements:** Built-in VRAM guard prevents hard crashes on low-VRAM GPUs (e.g., 1–2 GB integrated graphics) by safely blocking model allocation when memory is insufficient. At least **4–6 GB VRAM** (e.g., RX 580 8 GB via Vulkan, GTX 1660, or RX 6600+) is recommended for GPU acceleration; otherwise use CPU mode.
 
 ## Documentation & Guides (GitHub Wiki)
 
