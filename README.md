@@ -41,3 +41,11 @@ Full step-by-step guides have been organized into the **[Project Wiki](../../wik
 ## Responsible Use & License
 
 Only clone voices you are authorised to use. Respect Bethesda/Microsoft terms, voice actors' rights, and local laws. Do not redistribute extracted game audio or imitate real people's voices without permission. Licensed under the **MIT License**; models and game assets have separate licences. This project is not affiliated with Bethesda, AMD, NVIDIA, or Alibaba.
+
+## Documentation & Guides (GitHub Wiki)
+
+Detailed guides and documentation have been moved to the **[Project Wiki](../../wiki)**, covering voice modes, installation steps for Windows and Linux, GUI workflows, troubleshooting, and Slovak instructions. Please refer to the [GitHub Wiki](../../wiki) for complete information.
+
+## Responsible Use & License
+
+Only clone voices you are authorised to use. Respect Bethesda/Microsoft terms, voice actors' rights, and local laws. Licensed under the **MIT License**; models and game assets have separate licences.
