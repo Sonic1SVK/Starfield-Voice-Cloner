@@ -87,9 +87,9 @@ jobs:
           Add-Content -Encoding ASCII $bat 'start "" "%~dp0StarfieldVoiceCloner-RDNA2.exe" %*'
       - name: Package & Split under 1.8 GB for GitHub Release
         run: |
-          7z a -t7z -mx=3 -v1800m "StarfieldVoiceCloner-Windows-RDNA2.7z" ".\dist\StarfieldVoiceCloner-RDNA2"
+          7z a -t7z -mx=3 "StarfieldVoiceCloner-Windows-RDNA2.7z" ".\dist\StarfieldVoiceCloner-RDNA2"
       - name: Attach RDNA2 build to GitHub Release v1.0.0
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          files: StarfieldVoiceCloner-Windows-RDNA2.7z.*
+          files: StarfieldVoiceCloner-Windows-RDNA2.7z

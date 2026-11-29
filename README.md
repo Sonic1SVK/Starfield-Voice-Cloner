@@ -19,7 +19,7 @@ Pre-built standalone packages are available on the **[Releases page](../../relea
 
 - **Windows (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe` (supports Voice Modes **A** and **B-clone** via Vulkan/CUDA/CPU).
 - **Linux (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
-- **Windows AMD Radeon RX 6000 / RDNA2 (`x64` — Experimental Portable ROCm Build):** `StarfieldVoiceCloner-Windows-RDNA2.7z.001` (629 MB) — extract with **7-Zip** and run **`Launch_RDNA2.bat`**. Bundles prebuilt TheRock ROCm 7.x PyTorch and `rocblas` (`gfx1031`) kernels with `HSA_OVERRIDE_GFX_VERSION=10.3.1` for the entire RX 6000 series (RX 6600 – RX 6950 XT) without requiring a system-wide ROCm/Python installation.
+- **Windows AMD Radeon RX 6000 / RDNA2 (`x64` — Experimental Portable ROCm Build):** `StarfieldVoiceCloner-Windows-RDNA2.7z` (629 MB) — extract with **7-Zip** and run **`Launch_RDNA2.bat`**. Bundles prebuilt TheRock ROCm 7.x PyTorch and `rocblas` (`gfx1031`) kernels with `HSA_OVERRIDE_GFX_VERSION=10.3.1` for the entire RX 6000 series (RX 6600 – RX 6950 XT) without requiring a system-wide ROCm/Python installation.
 
 > **Performance & Edition Notes:**
 > - **`llama-server` builds** work out of the box on almost any GPU/CPU, but inference is slower (~15 lines/min) and excludes Voice Mode **C** and **VoiceDesign** sample generation.
@@ -96,7 +96,7 @@ The **Start server** button in the GUI is optional, for starting the backend in 
 
 ### AMD RX 6000 / RDNA2 on Windows
 
-> **Experimental Portable Build (No Installation Needed):** You can download the pre-packaged **`StarfieldVoiceCloner-Windows-RDNA2.7z.001`** (629 MB) from the **[Releases page](../../releases/latest)**, extract it with **7-Zip**, and run **`Launch_RDNA2.bat`** directly — without running `INSTALL.bat` or needing 25 GB of temporary space on `C:`.
+> **Experimental Portable Build (No Installation Needed):** You can download the pre-packaged **`StarfieldVoiceCloner-Windows-RDNA2.7z`** (629 MB) from the **[Releases page](../../releases/latest)**, extract it with **7-Zip**, and run **`Launch_RDNA2.bat`** directly — without running `INSTALL.bat` or needing 25 GB of temporary space on `C:`.
 
 The RX 6000 PyTorch route uses [vllm-rocm-windows-rdna2](https://github.com/sebastianmechno-sys/vllm-rocm-windows-rdna2) and its TheRock ROCm runtime. Installer choice 3 downloads and runs its installer. The corresponding manual installer command is:
 
