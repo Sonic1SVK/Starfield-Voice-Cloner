@@ -1,5 +1,11 @@
 # Changelog
 
+## - 2026-11-29
+
+### Added
+- **Standalone Releases (`llama-server` Edition):** Added automated GitHub Actions CI/CD workflow (`.github/workflows/build.yml`) and Linux PyInstaller build script (`build_linux.sh`) producing standalone Windows (`x64`) and Linux (`x64`) archives without requiring Python or PyTorch.
+- **Documentation:** Clarified feature and performance differences between the standalone `llama-server` edition and the full PyTorch (ROCm / CUDA) installation in `README.md`.
+
 ## 2026-11-28
 
 ### Added
