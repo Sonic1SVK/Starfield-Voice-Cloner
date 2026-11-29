@@ -45,3 +45,4 @@ engine.txt
 benchmarks.csv
 venv_svc/
 venv_rocm/
+.venv_build/

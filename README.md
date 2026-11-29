@@ -13,14 +13,16 @@ Voice new or missing **Starfield** dialogue locally with [Qwen3-TTS](https://git
 
 <img width="1074" height="1057" alt="Starfield Voice Cloner GUI" src="https://github.com/user-attachments/assets/1b2d962c-ad6f-4d3b-bba2-4b262101540b" />
 
-## Standalone Binaries (No Python Required)
+## Standalone Binaries (`llama-server` Edition — No Python Required)
 
-Pre-built **llama-server edition** packages (supporting Voice Modes **A** and **B-clone** without installing Python or PyTorch) are available on the **[Releases page](../../releases/latest)**:
+Pre-built **lightweight `llama-server` edition** packages are available on the **[Releases page](../../releases/latest)**:
 
 - **Windows (`x64`):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe`.
 - **Linux (`x64`):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
 
-> **Note:** Voice Mode **C** (preset speakers) and generating new **VoiceDesign** samples require running from Python source with PyTorch installed (see sections below).
+> **Important — Edition Differences (`llama-server` vs. Full PyTorch ROCm/CUDA):**
+> - **Standalone Releases (`llama-server` edition):** Ready to run out of the box without Python or PyTorch, supporting Voice Modes **A** (Clone) and **B-clone** via Vulkan/CUDA/CPU. However, `llama-server` inference is noticeably slower (~15 lines/min in benchmarks) and does not include Mode **C** or **VoiceDesign** sample generation.
+> - **Recommended for Maximum Speed (Full PyTorch ROCm / CUDA):** If you have an AMD Radeon (ROCm) or NVIDIA (CUDA) GPU, installing from Python source (see sections below) is roughly **2.5–3× faster** (~40+ lines/min on RX 6700 XT) and unlocks all voice modes (**A**, **B**, and **C**).
 
 ## Contents
 
