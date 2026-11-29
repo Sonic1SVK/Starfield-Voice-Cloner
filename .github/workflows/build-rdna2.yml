@@ -50,16 +50,15 @@ jobs:
             @extra qwen_gui.py
           Copy-Item README.md dist\StarfieldVoiceCloner-RDNA2\ -Force
           Copy-Item LICENSE dist\StarfieldVoiceCloner-RDNA2\ -Force
-          @"
-@echo off
-setlocal
-cd /d "%~dp0"
-set "HSA_OVERRIDE_GFX_VERSION=10.3.1"
-set "PYTHONUTF8=1"
-set "KMP_DUPLICATE_LIB_OK=TRUE"
-if exist "%~dp0_internal\rocblas\library" set "ROCBLAS_TENSILE_LIBPATH=%~dp0_internal\rocblas\library"
-start "" "%~dp0StarfieldVoiceCloner-RDNA2.exe" %*
-"@ | Out-File -Encoding ascii "dist\StarfieldVoiceCloner-RDNA2\Launch_RDNA2.bat"
+          $bat = "dist\StarfieldVoiceCloner-RDNA2\Launch_RDNA2.bat"
+          Set-Content -Encoding ASCII $bat "@echo off"
+          Add-Content -Encoding ASCII $bat "setlocal"
+          Add-Content -Encoding ASCII $bat 'cd /d "%~dp0"'
+          Add-Content -Encoding ASCII $bat 'set "HSA_OVERRIDE_GFX_VERSION=10.3.1"'
+          Add-Content -Encoding ASCII $bat 'set "PYTHONUTF8=1"'
+          Add-Content -Encoding ASCII $bat 'set "KMP_DUPLICATE_LIB_OK=TRUE"'
+          Add-Content -Encoding ASCII $bat 'if exist "%~dp0_internal\rocblas\library" set "ROCBLAS_TENSILE_LIBPATH=%~dp0_internal\rocblas\library"'
+          Add-Content -Encoding ASCII $bat 'start "" "%~dp0StarfieldVoiceCloner-RDNA2.exe" %*'
       - name: Package & Split under 1.8 GB for GitHub Release
         run: |
           7z a -t7z -mx=3 -v1800m "StarfieldVoiceCloner-Windows-RDNA2.7z" ".\dist\StarfieldVoiceCloner-RDNA2"
