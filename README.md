@@ -96,6 +96,8 @@ The **Start server** button in the GUI is optional, for starting the backend in 
 
 ### AMD RX 6000 / RDNA2 on Windows
 
+> **Experimental Portable Build (No Installation Needed):** You can download the pre-packaged **`StarfieldVoiceCloner-Windows-RDNA2.7z.001`** (629 MB) from the **[Releases page](../../releases/latest)**, extract it with **7-Zip**, and run **`Launch_RDNA2.bat`** directly — without running `INSTALL.bat` or needing 25 GB of temporary space on `C:`.
+
 The RX 6000 PyTorch route uses [vllm-rocm-windows-rdna2](https://github.com/sebastianmechno-sys/vllm-rocm-windows-rdna2) and its TheRock ROCm runtime. Installer choice 3 downloads and runs its installer. The corresponding manual installer command is:
 
 ```bat
