@@ -17,7 +17,7 @@ Voice new or missing **Starfield** dialogue locally with [Qwen3-TTS](https://git
 
 Pre-built standalone packages are available on the **[Releases page](../../releases/latest)**:
 
-**Security Check:** [🛡️ VirusTotal Scan — Clean (0 detections)](https://virustotal.com)
+**Security Check:** [🛡️ VirusTotal Scan — Clean (0 detections)](https://www.virustotal.com/gui/url/cd57b4c9a9d34f970389c955818c76e1bd785ae1e95d1e6375596295f33b015b/detection)
 
 - **Windows (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Windows-x64.zip` — extract the entire folder and run `StarfieldVoiceCloner.exe` (supports Voice Modes **A** and **B-clone** via Vulkan/CUDA/CPU).
 - **Linux (`x64` — `llama-server` edition):** `StarfieldVoiceCloner-Linux-x64.tar.gz` — extract and run `./StarfieldVoiceCloner/StarfieldVoiceCloner`.
