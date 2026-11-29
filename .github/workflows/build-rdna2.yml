@@ -1,0 +1,70 @@
+name: Build Windows RDNA2 ROCm EXE (Experimental)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-rdna2:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Download prebuilt TheRock RDNA2 ROCm runtime
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\TheRock" | Out-Null
+          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "the-rock-venv.tar.zst" -D C:\TheRock
+          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "therock-rocm-dist.tar.zst" -D C:\TheRock
+          gh release download --repo sebastianmechno-sys/vllm-rocm-windows-rdna2 --pattern "vllm-stack.tar.zst" -D C:\TheRock
+          tar -xf C:\TheRock\the-rock-venv.tar.zst -C C:\TheRock
+          tar -xf C:\TheRock\therock-rocm-dist.tar.zst -C C:\TheRock
+          tar -xf C:\TheRock\vllm-stack.tar.zst -C C:\TheRock
+      - name: Install Starfield Voice Cloner requirements & PyInstaller
+        run: |
+          $py = "C:\TheRock\.venv\Scripts\python.exe"
+          if (-not (Test-Path $py)) { $py = "python" }
+          & $py -m pip install --upgrade pip pyinstaller
+          & $py -m pip install --upgrade-strategy only-if-needed -r requirements.txt
+      - name: Build Portable RDNA2 EXE
+        run: |
+          $py = "C:\TheRock\.venv\Scripts\python.exe"
+          if (-not (Test-Path $py)) { $py = "python" }
+          $extra = @()
+          if (Test-Path "C:\TheRock\build\dist\rocm\bin") {
+            $extra += @("--add-binary", "C:\TheRock\build\dist\rocm\bin\*.dll;.")
+          }
+          if (Test-Path "C:\TheRock\ROCM_VLLM_RUNTIME\bin\rocblas\library") {
+            $extra += @("--add-data", "C:\TheRock\ROCM_VLLM_RUNTIME\bin\rocblas\library;rocblas\library")
+          }
+          & $py -m PyInstaller --noconfirm --clean --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
+            --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
+            --collect-data librosa --collect-submodules librosa --collect-submodules numba `
+            --collect-all qwen_tts `
+            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager `
+            @extra qwen_gui.py
+          Copy-Item README.md dist\StarfieldVoiceCloner-RDNA2\ -Force
+          Copy-Item LICENSE dist\StarfieldVoiceCloner-RDNA2\ -Force
+          @"
+@echo off
+setlocal
+cd /d "%~dp0"
+set "HSA_OVERRIDE_GFX_VERSION=10.3.1"
+set "PYTHONUTF8=1"
+set "KMP_DUPLICATE_LIB_OK=TRUE"
+if exist "%~dp0_internal\rocblas\library" set "ROCBLAS_TENSILE_LIBPATH=%~dp0_internal\rocblas\library"
+start "" "%~dp0StarfieldVoiceCloner-RDNA2.exe" %*
+"@ | Out-File -Encoding ascii "dist\StarfieldVoiceCloner-RDNA2\Launch_RDNA2.bat"
+      - name: Package & Split under 1.8 GB for GitHub Release
+        run: |
+          7z a -t7z -mx=3 -v1800m "StarfieldVoiceCloner-Windows-RDNA2.7z" ".\dist\StarfieldVoiceCloner-RDNA2"
+      - name: Attach RDNA2 build to GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          files: StarfieldVoiceCloner-Windows-RDNA2.7z.*
