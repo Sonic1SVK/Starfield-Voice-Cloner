@@ -29,7 +29,7 @@ jobs:
           pyinstaller --noconfirm --clean --onedir --windowed --name StarfieldVoiceCloner `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
-            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager `
+            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager --hidden-import postprocess `
             --exclude-module torch --exclude-module torchaudio --exclude-module qwen_tts `
             qwen_gui.py
           Copy-Item README.md dist\StarfieldVoiceCloner\ -Force
@@ -70,11 +70,14 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Starfield Voice Cloner v1.0.0 (llama-server edition)
+          tag_name: v1.1.0
+          name: Starfield Voice Cloner v1.1.0
           body: |
-            Standalone **llama-server edition** builds for Windows (`x64`) and Linux (`x64`).
-            Supports Voice Modes **A** (Clone) and **B-clone** without requiring a separate Python or PyTorch installation.
+            ## What's New in v1.1.0
+            - **Direct Starfield Game File Export (Windows):** Optional post-processing converts finalized 32 kHz mono WAVs directly into `.wem` audio (via Wwise CLI) and `.ffxanim` lip-sync (via Creation Kit `-GenerateLips` or multi-threaded `LipGenerator + ffxc`).
+            - **Multi-Platform Wwise Targets:** Choose between **PC (`Windows`)**, **Xbox Series X|S (`XboxCreation`)**, and **PlayStation 5 (`PS5Creation`)** using Starfield's official Wwise conversion profiles.
+            - **Multi-Core Lip-Sync Compilation:** Parallel `ffxc.exe` batching across CPU cores cuts `.ffxanim` generation time by up to 6x.
+            - **GPU Performance & VRAM Guard:** Increased default PyTorch GPU batch size (`10`) and added VRAM allocation protection for low-memory GPUs.
           files: |
             StarfieldVoiceCloner-Windows-x64/StarfieldVoiceCloner-Windows-x64.zip
             StarfieldVoiceCloner-Linux-x64/StarfieldVoiceCloner-Linux-x64.tar.gz

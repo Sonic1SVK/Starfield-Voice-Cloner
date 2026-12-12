@@ -4,6 +4,7 @@ Voice new or missing **Starfield** dialogue locally with [Qwen3-TTS](https://git
 
 - Windows and Linux; NVIDIA CUDA, AMD ROCm, or CPU (PyTorch).
 - Three voice modes: clone a reference WAV, design a voice then clone it, or use a preset speaker with CK emotions.
+- **Direct Starfield Game Export (Windows, optional):** Automatically convert finalized 32 kHz mono WAVs into **`.wem`** audio (for **PC**, **Xbox Series X|S**, and **PlayStation 5** via Wwise CLI) and multi-threaded **`.ffxanim`** lip-sync files (via Creation Kit / FaceFX tools).
 - Models and llama.cpp files are downloaded when needed; no model binaries are included in this repository.
 - The GUI is available in **English and Slovak**. Change it with the **Language/Jazyk** selector.
 
@@ -43,10 +44,3 @@ Full step-by-step guides have been organized into the **[Project Wiki](../../wik
 
 Only clone voices you are authorised to use. Respect Bethesda/Microsoft terms, voice actors' rights, and local laws. Do not redistribute extracted game audio or imitate real people's voices without permission. Licensed under the **MIT License**; models and game assets have separate licences. This project is not affiliated with Bethesda, AMD, NVIDIA, or Alibaba.
 
-## Documentation & Guides (GitHub Wiki)
-
-Detailed guides and documentation have been moved to the **[Project Wiki](../../wiki)**, covering voice modes, installation steps for Windows and Linux, GUI workflows, troubleshooting, and Slovak instructions. Please refer to the [GitHub Wiki](../../wiki) for complete information.
-
-## Responsible Use & License
-
-Only clone voices you are authorised to use. Respect Bethesda/Microsoft terms, voice actors' rights, and local laws. Licensed under the **MIT License**; models and game assets have separate licences.

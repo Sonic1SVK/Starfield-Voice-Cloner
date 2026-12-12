@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — v1.1.0
+
+### Added
+- **Windows Game File Post-Processing (`.wem` & `.ffxanim`):** Added `postprocess.py` and GUI integration to automatically convert finalized 32 kHz mono WAV dialogue lines into Starfield-ready `.wem` audio (via `WwiseConsole.exe`) and `.ffxanim` lip-sync files (via `CreationKit.exe -GenerateLips` or `LipGenerator.exe` + `ffxc.exe`).
+- **Multi-Platform Console Profiles (`PC / Xbox / PS5`):** Added target platform selector (`Windows`, `XboxCreation`, `PS5Creation`) leveraging Starfield's official Wwise project conversion presets for PC, Xbox Series X|S, and PlayStation 5.
+- **Parallel Multi-Core `ffxc.exe` Lip-Sync Compiler:** Split `.animset` compilation across CPU threads (`ThreadPoolExecutor`) with live batch progress logging, dramatically reducing lip-sync build times for large dialogue sets.
+- **VRAM Guard:** Added pre-allocation VRAM check to safely prevent out-of-memory crashes on low-VRAM GPUs.
+
+### Changed
+- **GPU Batch Default:** Increased default PyTorch GPU batch size from `4` to `10` for higher out-of-the-box throughput on dedicated GPUs.
+- **Documentation:** Updated `README.md`, `CHANGELOG.md`, and streamlined guides with GitHub Wiki links.
+
 ## - 2026-11-29
 
 ### Added

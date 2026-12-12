@@ -69,7 +69,7 @@ jobs:
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
             --collect-all qwen_tts `
             --exclude-module pythoncom --exclude-module pywintypes --exclude-module win32com --exclude-module win32api `
-            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager `
+            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager --hidden-import postprocess `
             @extra qwen_gui.py
           $spec = Get-Content StarfieldVoiceCloner-RDNA2.spec -Raw
           Set-Content StarfieldVoiceCloner-RDNA2.spec ("import sys; sys.setrecursionlimit(5000)`n" + $spec)
@@ -91,5 +91,5 @@ jobs:
       - name: Attach RDNA2 build to GitHub Release v1.0.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
+          tag_name: v1.1.0
           files: StarfieldVoiceCloner-Windows-RDNA2.7z
