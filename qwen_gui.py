@@ -1797,7 +1797,9 @@ class Main(QMainWindow):
     def start_run(self):
         sc = self.scope()
         path = self.combo.currentData()
-        if not path or not os.path.isfile(path):
+        ok_path = (all(os.path.isfile(x) for x in path) if isinstance(path, (list, tuple)) and path
+                   else bool(path) and os.path.isfile(path))
+        if not ok_path:
             return QMessageBox.warning(self, self.tr("title"), self.tr("no_export"))
         if not sc:
             return QMessageBox.warning(self, self.tr("title"), self.tr("no_voice"))
@@ -1852,7 +1854,7 @@ class Main(QMainWindow):
         # merge the export into the scope's manifest (changed lines lose their old audio, nothing else is deleted)
         paths["work"].mkdir(parents=True, exist_ok=True)
         self.manifest = load_manifest(*sc)
-        apply_export_to_manifest(self.manifest, self.scope_lines(), path)
+        apply_export_to_manifest(self.manifest, self.scope_lines(), path[0] if isinstance(path, (list, tuple)) else path)
         save_manifest(self.manifest)
         self.valid = set(self.manifest["lines"])
         save_state(self.st)
@@ -2368,7 +2370,28 @@ class Main(QMainWindow):
             pass
         return done, count_wavs(p["final"], self.valid), sorted(times)
 
+    def _pump_live_lips(self):
+        if sys.platform != "win32" or not self.running or self.step != "gen":
+            return
+        post = self.st.get("post", {})
+        if not post.get("lips") or getattr(self, "_live_lips_busy", False):
+            return
+        self._live_lips_busy = True
+        import threading
+        def worker():
+            try:
+                import postprocess
+                n = postprocess.run_live_lips(self.manifest, self.run["paths"]["out"], self.run["paths"]["final"], post, self.lang)
+                if n:
+                    print(f"[POST] Live lip-sync: +{n} .ffxanim ready", flush=True)
+            except Exception:
+                pass
+            finally:
+                self._live_lips_busy = False
+        threading.Thread(target=worker, daemon=True).start()
+
     def tick(self):
+        self._pump_live_lips()
         self.l_cpu.setText(f"{self.tr('cpu')}  ({psutil.cpu_count()} threads)")
         self.b_cpu.setValue(int(psutil.cpu_percent()))
         vm = psutil.virtual_memory()
