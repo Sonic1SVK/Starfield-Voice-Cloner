@@ -1443,7 +1443,8 @@ class Main(QMainWindow):
         mt = max(os.path.getmtime(f) for f in files)
         if item not in dict(self.exports): self.exports.insert(0, (item, mt))
         self.fill_combo()
-        self.combo.setCurrentIndex(self.combo.findData(item))
+        idx = self.combo.findData(list(item) if isinstance(item, tuple) else item)
+        self.combo.setCurrentIndex(idx if idx >= 0 else 0)
 
     def browse(self):
         ps, _ = QFileDialog.getOpenFileNames(self, self.tr("export"), str(Path.home()), "All files (*);;Text (*.txt *.xt *.tsv *.csv)")
