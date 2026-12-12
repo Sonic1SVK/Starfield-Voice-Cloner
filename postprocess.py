@@ -139,7 +139,7 @@ class Post:
     def lips(self, wavs, texts, rel, plugin, voice_type, tmp):
         if not self.need(self.cfg.get("ck")):
             return {}
-        method, made = self.cfg.get("method", "auto"), {}
+        method, made = self.cfg.get("method", "tools"), {}
         if method != "tools" and plugin.lower() != "starfield.esm":
             self.say("lips", m="CreationKit -GenerateLips")
             made = self.lips_ck(wavs, rel, plugin, tmp)

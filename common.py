@@ -57,7 +57,7 @@ def scope_paths(plugin, voice_type):
 
 
 # ------------------------------------------------------------------ Windows post-processing settings
-POST_DEFAULTS = dict(data_dir="", wwise="", ck="", wem=False, lips=False, keep_wav=True, method="auto", face="auto", platform="Windows")
+POST_DEFAULTS = dict(data_dir="", wwise="", ck="", wem=False, lips=False, keep_wav=True, method="tools", face="auto", platform="Windows")
 
 
 def load_post_settings():

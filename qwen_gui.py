@@ -335,7 +335,7 @@ T["sk"].update(
     m_auto="Auto (CK, potom LipGenerator)", m_ck="CreationKit -GenerateLips", m_tools="LipGenerator + ffxc",
     f_auto="Auto (podľa voice type)", f_female="Žena", f_male="Muž", post_platform="Cieľová platforma:", p_Windows="PC (Windows)", p_XboxCreation="Xbox Series X|S", p_PS5Creation="PlayStation 5", ph_post="Krok 3: vytváranie herných súborov")
 POST_PATHS = (("data_dir", "post_data"), ("wwise", "post_wwise"), ("ck", "post_ck"))
-POST_COMBOS = (("platform", "post_platform", ("Windows", "XboxCreation", "PS5Creation"), "p_"), ("method", "post_method", ("auto", "ck", "tools"), "m_"),
+POST_COMBOS = (("platform", "post_platform", ("Windows", "XboxCreation", "PS5Creation"), "p_"), ("method", "post_method", ("tools", "auto", "ck"), "m_"),
                ("face", "post_face", ("auto", "female", "male"), "f_"))
 
 
