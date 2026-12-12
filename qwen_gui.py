@@ -183,7 +183,7 @@ T = {
     "sk": dict(
         title="Qwen3-TTS – Starfield hlasový klon", export="Export CK:", browse="Prehľadať…", browse_dir="Priečinok…", rescan="Znovu hľadať",
         start="▶ Štart", stop="■ Stop", open_out="Otvoriť výstup", lang="Jazyk:", voice="Postava (VOICE TYPE):",
-        plugin="Mod / plugin:", no_plugin="(bez FULL PATH – neznámy plugin)",
+        plugin="Mod / plugin:", no_plugin="(bez FULL PATH – neznámy plugin)", all_plugins="[Všetky pluginy v dávke]",
         total="Replík celkom", done="Hotových", finals="Finálnych", todo="Zostáva", new="Nových", changed="Zmenených",
         progress="Celkový postup", eta="Zostáva", finish_at="hotovo o", per_min="replík/min",
         calc="ETA sa počíta (treba aspoň 3 hotové súbory)…", elapsed="Uplynulo",
@@ -251,7 +251,7 @@ T = {
     "en": dict(
         title="Qwen3-TTS – Starfield voice cloner", export="CK export:", browse="Browse…", browse_dir="Folder…", rescan="Rescan",
         start="▶ Start", stop="■ Stop", open_out="Open output", lang="Language:", voice="Character (VOICE TYPE):",
-        plugin="Mod / plugin:", no_plugin="(no FULL PATH – unknown plugin)",
+        plugin="Mod / plugin:", no_plugin="(no FULL PATH – unknown plugin)", all_plugins="[All plugins in batch]",
         total="Total lines", done="Done", finals="Final", todo="Remaining", new="New", changed="Changed",
         progress="Overall progress", eta="Remaining", finish_at="done at", per_min="lines/min",
         calc="Calculating ETA (needs at least 3 finished files)…", elapsed="Elapsed",
@@ -862,6 +862,20 @@ class Main(QMainWindow):
         return (self.c_plugin.currentData() or "", vt)
 
     def voice(self):
+        if self.c_plugin.currentData() == "__ALL__":
+            vt = self.c_voice.currentData()
+            data = self.export_data()
+            pls = [pl for pl, vs in sorted(data.items(), key=lambda kv: (-sum(len(x) for x in kv[1].values()), kv[0])) if vt in vs]
+            if not pls:
+                return QMessageBox.warning(self, self.tr("title"), self.tr("no_voice"))
+            self._plugin_queue = list(pls[1:])
+            self.c_plugin.blockSignals(True)
+            self.c_plugin.setCurrentIndex(self.c_plugin.findData(pls[0]))
+            self.c_plugin.blockSignals(False)
+            self.plugin_changed()
+            idx_v = self.c_voice.findData(vt)
+            if idx_v >= 0:
+                self.c_voice.setCurrentIndex(idx_v)
         sc = self.scope()
         return sc[1] if sc else None
 
@@ -1462,6 +1476,9 @@ class Main(QMainWindow):
         prev = self.c_plugin.currentData() if self.c_plugin.currentIndex() >= 0 else self.st.get("last_plugin")
         self.c_plugin.blockSignals(True)
         self.c_plugin.clear()
+        if len(data) > 1:
+            tot_all = sum(len(x) for v in data.values() for x in v.values())
+            self.c_plugin.addItem(f"{self.tr('all_plugins')}  ({tot_all})", "__ALL__")
         for plugin, voices in sorted(data.items(), key=lambda kv: (-sum(len(x) for x in kv[1].values()), kv[0])):
             n = sum(len(x) for x in voices.values())
             self.c_plugin.addItem(f"{plugin or self.tr('no_plugin')}  ({n})", plugin)
@@ -1475,7 +1492,13 @@ class Main(QMainWindow):
     def plugin_changed(self):
         """Fill the character (VOICE TYPE) menu of the selected mod."""
         plugin = self.c_plugin.currentData() if self.c_plugin.currentIndex() >= 0 else None
-        voices = self.export_data().get(plugin, {}) if plugin is not None else {}
+        if plugin == "__ALL__":
+            voices = {}
+            for pl_voices in self.export_data().values():
+                for vt, lines in pl_voices.items():
+                    voices.setdefault(vt, {}).update(lines)
+        else:
+            voices = self.export_data().get(plugin, {}) if plugin is not None else {}
         prev = self.c_voice.currentData() if self.c_voice.currentIndex() >= 0 else self.st.get("last_voice")
         self.c_voice.blockSignals(True)
         self.c_voice.clear()
@@ -2031,8 +2054,19 @@ class Main(QMainWindow):
             save_manifest(self.manifest)
         save_state(self.st)
         self.fill_combo()                                   # refreshes the ✓ marks and counters
-        self.refresh_preview()                              # immediately up-to-date Done / Remaining
-        QTimer.singleShot(600, self.refresh_preview)        # safety net until the last files hit the disk
+        self.refresh_preview()
+        QTimer.singleShot(600, self.refresh_preview)
+        if key in ("done", "problems") and not self.stopping and getattr(self, "_plugin_queue", None):
+            nxt_pl = self._plugin_queue.pop(0)
+            vt = self.run["scope"][1]
+            self.c_plugin.blockSignals(True)
+            self.c_plugin.setCurrentIndex(self.c_plugin.findData(nxt_pl))
+            self.c_plugin.blockSignals(False)
+            self.plugin_changed()
+            idx_v = self.c_voice.findData(vt)
+            if idx_v >= 0:
+                self.c_voice.setCurrentIndex(idx_v)
+            QTimer.singleShot(400, self.start_run)
 
     def on_finished(self, code, _status):
         if self.step == "gen" and getattr(self, "bench_acc", None) is not None:
