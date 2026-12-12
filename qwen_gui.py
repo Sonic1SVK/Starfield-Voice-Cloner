@@ -181,7 +181,7 @@ GPU_TEST_CODE = (
 
 T = {
     "sk": dict(
-        title="Qwen3-TTS – Starfield hlasový klon", export="Export CK:", browse="Prehľadať…", rescan="Znovu hľadať",
+        title="Qwen3-TTS – Starfield hlasový klon", export="Export CK:", browse="Prehľadať…", browse_dir="Priečinok…", rescan="Znovu hľadať",
         start="▶ Štart", stop="■ Stop", open_out="Otvoriť výstup", lang="Jazyk:", voice="Postava (VOICE TYPE):",
         plugin="Mod / plugin:", no_plugin="(bez FULL PATH – neznámy plugin)",
         total="Replík celkom", done="Hotových", finals="Finálnych", todo="Zostáva", new="Nových", changed="Zmenených",
@@ -249,7 +249,7 @@ T = {
         srv_cpu="Model beží na CPU, nie na GPU. Prepni GPU backend (Vulkan/CUDA) a reštartuj server.",
     ),
     "en": dict(
-        title="Qwen3-TTS – Starfield voice cloner", export="CK export:", browse="Browse…", rescan="Rescan",
+        title="Qwen3-TTS – Starfield voice cloner", export="CK export:", browse="Browse…", browse_dir="Folder…", rescan="Rescan",
         start="▶ Start", stop="■ Stop", open_out="Open output", lang="Language:", voice="Character (VOICE TYPE):",
         plugin="Mod / plugin:", no_plugin="(no FULL PATH – unknown plugin)",
         total="Total lines", done="Done", finals="Final", todo="Remaining", new="New", changed="Changed",
@@ -1423,8 +1423,12 @@ class Main(QMainWindow):
             self.combo.addItem(self.tr("none_found"), None)
         proc = self.manifest.get("processed", {}) if self.manifest else {}
         for path, mt in self.exports:
-            mark = f"  [{self.tr('processed')}]" if abs(proc.get(path, 0) - mt) < 1 else ""
-            self.combo.addItem(f"{datetime.fromtimestamp(mt):%d.%m.%Y %H:%M}  {path}{mark}", path)
+            if isinstance(path, (list, tuple)):
+                folder = os.path.dirname(path[0]) if path else ""
+                self.combo.addItem(f"[{len(path)} files]  {folder}", tuple(path))
+            else:
+                mark = f"  [{self.tr('processed')}]" if abs(proc.get(path, 0) - mt) < 1 else ""
+                self.combo.addItem(f"{datetime.fromtimestamp(mt):%d.%m.%Y %H:%M}  {path}{mark}", path)
         if cur:
             i = self.combo.findData(cur)
             if i >= 0:
@@ -2017,7 +2021,12 @@ class Main(QMainWindow):
             if wk["status"] in ("load", "gen"):
                 wk["status"] = "done"
         if key in ("done", "problems") and self.run and self.manifest:
-            self.manifest.setdefault("processed", {})[self.run["export"]] = os.path.getmtime(self.run["export"])
+            exp = self.run["export"]
+            if isinstance(exp, (list, tuple)):
+                for sub in exp:
+                    self.manifest.setdefault("processed", {})[sub] = os.path.getmtime(sub)
+            else:
+                self.manifest.setdefault("processed", {})[exp] = os.path.getmtime(exp)
             save_manifest(self.manifest)
         save_state(self.st)
         self.fill_combo()                                   # refreshes the ✓ marks and counters
