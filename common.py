@@ -56,6 +56,49 @@ def scope_paths(plugin, voice_type):
                 report=work / "report.txt", manifest=work / "manifest.json")
 
 
+# ------------------------------------------------------------------ Windows post-processing settings
+POST_DEFAULTS = dict(data_dir="", wwise="", ck="", wem=False, lips=False, keep_wav=True, method="auto", face="auto", platform="Windows")
+
+
+def load_post_settings():
+    """(settings, language) from gui_state.json, with defaults."""
+    try:
+        st = json.loads((BASE / "gui_state.json").read_text(encoding="utf-8"))
+    except Exception:
+        st = {}
+    return {**POST_DEFAULTS, **st.get("post", {})}, st.get("lang", "en")
+
+
+def detect_post_tools():
+    """Best guess for {data_dir, ck, wwise}; only what exists is returned. Empty outside Windows."""
+    if sys.platform != "win32":
+        return {}
+    import winreg
+    libs, found = [], {}
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+            steam = Path(winreg.QueryValueEx(k, "SteamPath")[0])
+        libs = [steam]
+        vdf = (steam / "steamapps" / "libraryfolders.vdf").read_text(encoding="utf-8", errors="replace")
+        libs += [Path(p.replace("\\\\", "\\")) for p in re.findall(r'"path"\s+"([^"]+)"', vdf)]
+    except OSError:
+        pass
+    for lib in libs:
+        game = lib / "steamapps" / "common" / "Starfield"
+        if (game / "Data").is_dir():
+            found.setdefault("data_dir", str(game / "Data"))
+        if (game / "CreationKit.exe").is_file():
+            found.setdefault("ck", str(game / "CreationKit.exe"))
+    roots = [os.environ.get("WWISEROOT", "")]
+    for base in (r"C:\Audiokinetic", r"C:\Program Files (x86)\Audiokinetic", r"C:\Program Files\Audiokinetic"):
+        roots += glob.glob(base + r"\Wwise*")
+    exes = [os.path.join(r, "Authoring", "x64", "Release", "bin", "WwiseConsole.exe") for r in roots if r]
+    exes = sorted((e for e in exes if os.path.isfile(e)), key=lambda e: ("2021.1" in e, e), reverse=True)
+    if exes:
+        found["wwise"] = exes[0]
+    return found
+
+
 # ------------------------------------------------------------------ FACE (emotion) -> instruction prompt
 FACE_INSTRUCTIONS = {
     "Neutral": "Speak in a natural, calm, conversational tone.",
@@ -262,11 +305,9 @@ def apply_export_to_manifest(m, parsed, export_path):
             new += 1
         elif old.get("text") != line["text"] or old.get("face", "") != line["face"]:
             changed.append(fn)
-            for d in (paths["out"], paths["final"]):
-                try:
-                    (d / f"{fn}.wav").unlink()
-                except FileNotFoundError:
-                    pass
+            for d, exts in ((paths["out"], (".wav",)), (paths["final"], (".wav", ".wem", ".ffxanim"))):
+                for ext in exts:
+                    (d / f"{fn}{ext}").unlink(missing_ok=True)
         m["lines"][fn] = {"text": line["text"], "face": line["face"], "notes": line["notes"],
                           "seen": (old or {}).get("seen", time.time())}
     try:

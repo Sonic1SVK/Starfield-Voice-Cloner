@@ -17,7 +17,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from common import BASE, add_scope_args, resolve_scope
+from common import BASE, add_scope_args, load_post_settings, resolve_scope
 
 TARGET_SR = 32000
 LEAD_IN_SEC = 0.15
@@ -30,6 +30,8 @@ MAX_PEAK = 0.90
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_scope_args(ap)
+    ap.add_argument("--post", action="store_true", help="Windows: make .wem/.ffxanim using the settings saved by the GUI")
+    ap.add_argument("--last-attempt", action="store_true", help="run --post even if some lines are broken")
     args = ap.parse_args()
 
     manifest, paths = resolve_scope(args)
@@ -96,6 +98,11 @@ def main():
                 rep.write(f"{fn}\t{reason}\t{rms:.5f}\t{txt}\n")
 
     print(f"\n[FINALIZATION] Done: {ok_count}/{len(valid)} | Problems: {len(problems)}", flush=True)
+    # skipped while broken lines are going to be regenerated, so the tools run once per batch
+    if args.post and (args.last_attempt or not problems):
+        import postprocess
+        postprocess.run(manifest, final_dir, *load_post_settings())
+
     return 1 if problems else 0
 
 

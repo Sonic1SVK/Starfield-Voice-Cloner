@@ -57,7 +57,7 @@ def _preflight():
 
 _preflight()
 import server_manager as sm
-from common import (BASE, HSA_VALUES, apply_export_to_manifest, auto_hsa_candidates, find_emotion_refs,
+from common import (BASE, HSA_VALUES, POST_DEFAULTS, detect_post_tools, apply_export_to_manifest, auto_hsa_candidates, find_emotion_refs,
                     load_manifest, parse_export_all, preview_export, safe_component, save_manifest, scope_paths)
 
 os.environ.setdefault("HF_HOME", str(BASE / "hf-cache"))     # model cache (Qwen3-TTS, faster-whisper)
@@ -150,9 +150,9 @@ def preset(mode):
     if mode == "llama_hybrid":               # + a second llama-server on the CPU
         return dict(gpu_w=2, cpu_w=1, gpu_b=1, cpu_b=1, cpu_t=max(PHYS // 2, 1))
     if mode == "gpu":
-        return dict(gpu_w=1, cpu_w=0, gpu_b=4, cpu_b=1, cpu_t=max(PHYS - GPU_THREADS, 1))
+        return dict(gpu_w=1, cpu_w=0, gpu_b=10, cpu_b=1, cpu_t=max(PHYS - GPU_THREADS, 1))
     if mode == "hybrid":
-        return dict(gpu_w=1, cpu_w=1, gpu_b=4, cpu_b=1, cpu_t=max(PHYS - GPU_THREADS, 1))
+        return dict(gpu_w=1, cpu_w=1, gpu_b=10, cpu_b=1, cpu_t=max(PHYS - GPU_THREADS, 1))
     return dict(gpu_w=0, cpu_w=2, gpu_b=1, cpu_b=1, cpu_t=max(PHYS // 2, 1))
 
 
@@ -318,6 +318,25 @@ T = {
         srv_cpu="The model runs on the CPU, not the GPU. Switch the GPU backend (Vulkan/CUDA) and restart the server.",
     ),
 }
+
+
+T["en"].update(
+    post_box="Game files (Windows, optional)", post_data="Starfield Data / MO2 mod folder:", post_wwise="WwiseConsole.exe:",
+    post_ck="CreationKit.exe:", post_detect="Auto-detect", post_wem="Convert to .wem (Wwise)",
+    post_lips="Generate .ffxanim lip-sync (Creation Kit)", post_keep="Keep intermediate .wav files",
+    post_method="Lip-sync method:", post_face="Face:", m_auto="Auto (CK, then LipGenerator)", m_ck="CreationKit -GenerateLips",
+    m_tools="LipGenerator + ffxc", f_auto="Auto (by voice type)", f_female="Female", f_male="Male",
+    post_platform="Target platform:", p_Windows="PC (Windows)", p_XboxCreation="Xbox Series X|S", p_PS5Creation="PlayStation 5", ph_post="Step 3: creating game files")
+T["sk"].update(
+    post_box="Herné súbory (Windows, voliteľné)", post_data="Starfield Data / priečinok modu v MO2:",
+    post_wwise="WwiseConsole.exe:", post_ck="CreationKit.exe:", post_detect="Zistiť automaticky",
+    post_wem="Konvertovať do .wem (Wwise)", post_lips="Generovať .ffxanim lip-sync (Creation Kit)",
+    post_keep="Ponechať medzisúbory .wav", post_method="Metóda lip-syncu:", post_face="Tvár:",
+    m_auto="Auto (CK, potom LipGenerator)", m_ck="CreationKit -GenerateLips", m_tools="LipGenerator + ffxc",
+    f_auto="Auto (podľa voice type)", f_female="Žena", f_male="Muž", post_platform="Cieľová platforma:", p_Windows="PC (Windows)", p_XboxCreation="Xbox Series X|S", p_PS5Creation="PlayStation 5", ph_post="Krok 3: vytváranie herných súborov")
+POST_PATHS = (("data_dir", "post_data"), ("wwise", "post_wwise"), ("ck", "post_ck"))
+POST_COMBOS = (("platform", "post_platform", ("Windows", "XboxCreation", "PS5Creation"), "p_"), ("method", "post_method", ("auto", "ck", "tools"), "m_"),
+               ("face", "post_face", ("auto", "female", "male"), "f_"))
 
 
 # ---------------------------------------------------------------- data helpers
@@ -1089,6 +1108,8 @@ class Main(QMainWindow):
         gp.addWidget(self.l_backend, 7, 0); gp.addWidget(self.c_backend, 7, 1, 1, 3); gp.addWidget(self.b_srv, 7, 4, 1, 2)
         gp.addWidget(self.l_srv, 8, 0, 1, 6)
         v.addWidget(self.g_perf)
+        if sys.platform == "win32":
+            self.build_post_ui(v)
 
         r4 = QHBoxLayout()
         self.b_start = QPushButton()
@@ -1147,7 +1168,82 @@ class Main(QMainWindow):
         v.addWidget(self.g_log, 1)
         self.resize(1060, 1000)
 
+    # ---- Windows post-processing (.wem / .ffxanim)
+    def build_post_ui(self, v):
+        post = self.st["post"] = {**POST_DEFAULTS, **self.st.get("post", {})}
+        self.g_post, self.post_w = QGroupBox(), {}
+        g = QGridLayout(self.g_post)
+        for r, (key, label) in enumerate(POST_PATHS):
+            edit, btn = QLineEdit(post[key]), QPushButton("…")
+            edit.editingFinished.connect(self.save_post)
+            btn.clicked.connect(lambda _=False, k=key: self.pick_post(k))
+            self.post_w[key], self.post_w[label] = edit, QLabel()
+            g.addWidget(self.post_w[label], r, 0)
+            g.addWidget(edit, r, 1, 1, 3)
+            g.addWidget(btn, r, 4)
+        for i, key in enumerate(("wem", "lips", "keep_wav")):
+            box = self.post_w[key] = QCheckBox()
+            box.setChecked(post[key])
+            box.toggled.connect(self.save_post)
+            g.addWidget(box, 3, i if i < 2 else 2, 1, 1)
+        self.post_w["detect"] = QPushButton()
+        self.post_w["detect"].clicked.connect(self.detect_post)
+        g.addWidget(self.post_w["detect"], 3, 3, 1, 2)
+        for i, (key, label, values, _prefix) in enumerate(POST_COMBOS):
+            combo = self.post_w[key] = QComboBox()
+            for val in values:
+                combo.addItem("", val)
+            combo.setCurrentIndex(max(combo.findData(post[key]), 0))
+            combo.currentIndexChanged.connect(self.save_post)
+            self.post_w[label] = QLabel()
+            g.addWidget(self.post_w[label], 4 + i, 0)
+            g.addWidget(combo, 4 + i, 1)
+        g.setColumnStretch(1, 1)
+        v.addWidget(self.g_post)
+        if not any(post[k] for k, _ in POST_PATHS):
+            self.detect_post()
+
+    def save_post(self, *_):
+        post = self.st["post"]
+        for key, _label in POST_PATHS:
+            post[key] = self.post_w[key].text().strip().strip('"')
+        for key in ("wem", "lips", "keep_wav"):
+            post[key] = self.post_w[key].isChecked()
+        for key, *_rest in POST_COMBOS:
+            post[key] = self.post_w[key].currentData()
+        save_state(self.st)
+
+    def pick_post(self, key):
+        start = self.post_w[key].text() or str(Path.home())
+        if key == "data_dir":
+            p = QFileDialog.getExistingDirectory(self, self.tr("post_data"), start)
+        else:
+            name = "WwiseConsole.exe" if key == "wwise" else "CreationKit.exe"
+            p, _ = QFileDialog.getOpenFileName(self, name, start, f"{name} ({name})")
+        if p:
+            self.post_w[key].setText(os.path.normpath(p))
+            self.save_post()
+
+    def detect_post(self):
+        for key, val in detect_post_tools().items():       # never overwrite what the user chose
+            if not self.post_w[key].text():
+                self.post_w[key].setText(val)
+        self.save_post()
+
+    def retranslate_post(self):
+        self.g_post.setTitle(self.tr("post_box"))
+        for _key, label in POST_PATHS:
+            self.post_w[label].setText(self.tr(label))
+        for key, text in (("wem", "post_wem"), ("lips", "post_lips"), ("keep_wav", "post_keep"), ("detect", "post_detect")):
+            self.post_w[key].setText(self.tr(text))
+        for key, label, values, prefix in POST_COMBOS:
+            self.post_w[label].setText(self.tr(label))
+            for i, val in enumerate(values):
+                self.post_w[key].setItemText(i, self.tr(prefix + val))
+
     def retranslate(self):
+        if sys.platform == "win32":
+            self.retranslate_post()
         self.setWindowTitle(self.tr("title"))
         for w, k in ((self.l_export, "export"), (self.b_browse, "browse"), (self.b_rescan, "rescan"),
                      (self.l_lang, "lang"), (self.l_plugin, "plugin"), (self.l_voice, "voice"),
@@ -1255,6 +1351,8 @@ class Main(QMainWindow):
             self.l_hsa_info.setText(f"HSA_OVERRIDE_GFX_VERSION={c['hsa']}" if c["hsa"] != "none" else "")
 
     def set_cfg_enabled(self, on):
+        if sys.platform == "win32":
+            self.g_post.setEnabled(on)
         for w in (self.c_mode, self.c_dtype, self.c_hsa, self.c_backend, self.s_gw, self.s_cw, self.s_gb, self.s_cb,
                   self.s_ct, self.combo, self.b_browse, self.b_rescan, self.c_plugin, self.c_voice, self.c_vmode,
                   self.b_pdir, self.b_pwav, self.b_other, self.e_text, self.c_gender, self.c_age, self.c_timbre,
@@ -1403,7 +1501,7 @@ class Main(QMainWindow):
             return
         for d in (p["out"], p["final"]):
             if d.is_dir():
-                for f in d.glob("*.wav"):
+                for f in [x for x in d.glob("*") if x.suffix.lower() in (".wav", ".wem", ".ffxanim")]:
                     try:
                         f.unlink()
                     except OSError:
@@ -1798,6 +1896,11 @@ class Main(QMainWindow):
                 args.append(f"--speaker={r['speaker']}")
         else:
             args = script_args("finalize_audio", [manifest])
+            post = self.st.get("post", {})
+            if sys.platform == "win32" and (post.get("wem") or post.get("lips")):
+                args.append("--post")
+                if self.attempt >= MAX_ATTEMPTS:
+                    args.append("--last-attempt")
         self.proc.setWorkingDirectory(str(BASE))
         self.proc.start(sys.executable, args)
 
@@ -2201,6 +2304,9 @@ class Main(QMainWindow):
                         self.parse_line(part)
 
     def parse_line(self, ln):
+        if ln.startswith("[POST]"):
+            self.phase_key = "post"
+            return
         m = re.match(r"\[Worker (\d+)\] \[(\d+)/(\d+)\] (\S+?)\.wav -> (.*)", ln)
         if m and int(m[1]) < len(self.workers):
             w = self.workers[int(m[1])]
@@ -2329,7 +2435,7 @@ class Main(QMainWindow):
 
         text = {"gen": self.tr("ph_gen", a=self.attempt, m=MAX_ATTEMPTS), "fin": self.tr("ph_fin"),
                 "idle": self.tr("idle"), "done": self.tr("ph_done"), "problems": self.tr("ph_problems"),
-                "stopped": self.tr("ph_stopped"), "error": self.tr("ph_error")}[self.phase_key]
+                "stopped": self.tr("ph_stopped"), "error": self.tr("ph_error"), "post": self.tr("ph_post")}[self.phase_key]
         self.l_phase.setText(text)
 
     def closeEvent(self, e):

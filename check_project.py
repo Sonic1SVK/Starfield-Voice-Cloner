@@ -33,10 +33,23 @@ eng = HERE / "engine.txt"
 print("engine.txt: " + (eng.read_text().strip() if eng.is_file() else "(not set - run INSTALL.bat)") + "\n")
 
 # --- files
-for f in ("qwen_gui.py", "generate_voice.py", "finalize_audio.py", "common.py", "server_manager.py"):
+for f in ("qwen_gui.py", "generate_voice.py", "finalize_audio.py", "common.py", "server_manager.py", "postprocess.py"):
     line(OK if (HERE / f).is_file() else BAD, f"file {f}")
 for f in ("run.bat", "_env.bat", "INSTALL.bat", "install_helper.py", "START_TTS_SERVER.bat", "requirements-llama.txt"):
     line(OK if (HERE / f).is_file() else WARN, f"file {f}")
+
+# --- syntax / import of the light modules (needs neither Wwise nor the Creation Kit)
+for f in ("common.py", "postprocess.py", "finalize_audio.py", "qwen_gui.py"):
+    try:
+        compile((HERE / f).read_bytes(), f, "exec")
+    except (OSError, SyntaxError) as e:
+        line(BAD, f"{f}: {e}")
+try:
+    sys.path.insert(0, str(HERE))
+    import postprocess  # noqa: F401
+    line(OK, "postprocess imports")
+except Exception as e:
+    line(BAD, f"postprocess import failed: {e}")
 
 # --- python
 if sys.version_info < (3, 9):
