@@ -887,6 +887,14 @@ class Main(QMainWindow):
         return self.get_export(self.combo.currentData())
 
     def get_export(self, path):
+        if isinstance(path, (list, tuple)):
+            merged = {}
+            for sub in path:
+                for pl, voices in self.get_export(sub).items():
+                    dst_pl = merged.setdefault(pl, {})
+                    for vt, lines in voices.items():
+                        dst_pl.setdefault(vt, {}).update(lines)
+            return merged
         if not path or not os.path.isfile(path):
             return {}
         mt = os.path.getmtime(path)
@@ -923,6 +931,8 @@ class Main(QMainWindow):
         self.combo.currentIndexChanged.connect(self.export_changed)
         self.b_browse = QPushButton()
         self.b_browse.clicked.connect(self.browse)
+        self.b_browse_dir = QPushButton()
+        self.b_browse_dir.clicked.connect(self.browse_folder)
         self.b_rescan = QPushButton()
         self.b_rescan.clicked.connect(self.rescan)
         self.l_lang = QLabel()
@@ -931,7 +941,7 @@ class Main(QMainWindow):
         self.c_lang.addItem("English", "en")
         self.c_lang.setCurrentIndex(0 if self.lang == "sk" else 1)
         self.c_lang.currentIndexChanged.connect(self.change_lang)
-        for w in (self.l_export, self.combo, self.b_browse, self.b_rescan, self.l_lang, self.c_lang):
+        for w in (self.l_export, self.combo, self.b_browse, self.b_browse_dir, self.b_rescan, self.l_lang, self.c_lang):
             r1.addWidget(w)
         r1.setStretch(1, 1)
         v.addLayout(r1)
@@ -1245,7 +1255,7 @@ class Main(QMainWindow):
         if sys.platform == "win32":
             self.retranslate_post()
         self.setWindowTitle(self.tr("title"))
-        for w, k in ((self.l_export, "export"), (self.b_browse, "browse"), (self.b_rescan, "rescan"),
+        for w, k in ((self.l_export, "export"), (self.b_browse, "browse"), (self.b_browse_dir, "browse_dir"), (self.b_rescan, "rescan"),
                      (self.l_lang, "lang"), (self.l_plugin, "plugin"), (self.l_voice, "voice"),
                      (self.l_vmode, "vmode"), (self.b_start, "start"), (self.b_stop, "stop"),
                      (self.b_open, "open_out"), (self.b_clear, "clear"), (self.l_mode, "mode"),
@@ -1422,14 +1432,24 @@ class Main(QMainWindow):
         self.combo.blockSignals(False)
         self.export_changed()
 
+    def add_export_selection(self, files):
+        files = sorted(set(files))
+        if not files: return
+        item = tuple(files) if len(files) > 1 else files[0]
+        mt = max(os.path.getmtime(f) for f in files)
+        if item not in dict(self.exports): self.exports.insert(0, (item, mt))
+        self.fill_combo()
+        self.combo.setCurrentIndex(self.combo.findData(item))
+
     def browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, self.tr("export"), str(Path.home()),
-                                           "All files (*);;Text (*.txt *.xt *.tsv *.csv)")
-        if p:
-            if p not in dict(self.exports):
-                self.exports.insert(0, (p, os.path.getmtime(p)))
-            self.fill_combo()
-            self.combo.setCurrentIndex(self.combo.findData(p))
+        ps, _ = QFileDialog.getOpenFileNames(self, self.tr("export"), str(Path.home()), "All files (*);;Text (*.txt *.xt *.tsv *.csv)")
+        self.add_export_selection(ps)
+
+    def browse_folder(self):
+        d = QFileDialog.getExistingDirectory(self, self.tr("browse_dir"), str(Path.home()))
+        if not d: return
+        exts = {".txt", ".xt", ".tsv", ".csv"}
+        self.add_export_selection([os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)) and os.path.splitext(f)[1].lower() in exts])
 
     def export_changed(self):
         """Fill the mod/plugin menu (the folder after Sound\\Voice\\ in FULL PATH) from the selected export."""
