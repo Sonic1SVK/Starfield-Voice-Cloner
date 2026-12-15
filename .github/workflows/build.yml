@@ -20,18 +20,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install llama-server edition dependencies
-        run: pip install -r requirements-llama.txt pyinstaller
+      - name: Install llama-server edition dependencies & Nuitka
+        run: pip install -r requirements-llama.txt nuitka ordered-set zstandard
       - name: Run project check
         run: python check_project.py
-      - name: Build Windows EXE
+      - name: Build Windows EXE (Nuitka Native C/C++)
         run: |
-          pyinstaller --noconfirm --clean --onedir --windowed --name StarfieldVoiceCloner `
-            --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
-            --collect-data librosa --collect-submodules librosa --collect-submodules numba `
-            --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager --hidden-import postprocess `
-            --exclude-module torch --exclude-module torchaudio --exclude-module qwen_tts `
+          python -m nuitka --standalone --assume-yes-for-downloads `
+            --windows-console-mode=disable `
+            --enable-plugin=pyqt6 `
+            --include-module=generate_voice --include-module=finalize_audio --include-module=common --include-module=server_manager --include-module=postprocess `
+            --include-package=faster_whisper --include-package=ctranslate2 --include-package=librosa --include-package=numba --include-package=soundfile `
+            --include-package-data=faster_whisper --include-package-data=librosa --include-package-data=soundfile `
+            --nofollow-import-to=torch --nofollow-import-to=torchaudio --nofollow-import-to=qwen_tts `
+            --output-dir=build_nuitka `
+            --output-filename=StarfieldVoiceCloner.exe `
             qwen_gui.py
+          if (!(Test-Path "build_nuitka\qwen_gui.dist\StarfieldVoiceCloner.exe")) { throw "Nuitka EXE was not created!" }
+          New-Item -ItemType Directory -Force -Path "dist\StarfieldVoiceCloner" | Out-Null
+          Copy-Item -Path "build_nuitka\qwen_gui.dist\*" -Destination "dist\StarfieldVoiceCloner\" -Recurse -Force
           Copy-Item README.md dist\StarfieldVoiceCloner\ -Force
           Copy-Item LICENSE dist\StarfieldVoiceCloner\ -Force
           Compress-Archive -Path "dist\StarfieldVoiceCloner" -DestinationPath "StarfieldVoiceCloner-Windows-x64.zip" -Force
