@@ -67,7 +67,8 @@ jobs:
           & $py -m PyInstaller.utils.cliutils.makespec --onedir --windowed --name StarfieldVoiceCloner-RDNA2 `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all _soundfile_data `
             --collect-data librosa --collect-submodules librosa --collect-submodules numba `
-            --collect-all qwen_tts `
+            --collect-all qwen_tts --collect-all rocm_sdk --collect-all _rocm_sdk_core `
+            @(Get-ChildItem -Path $sitePkg -Directory -Filter '_rocm_sdk*' | ForEach-Object { '--collect-all'; $_.Name }) `
             --exclude-module pythoncom --exclude-module pywintypes --exclude-module win32com --exclude-module win32api `
             --hidden-import generate_voice --hidden-import finalize_audio --hidden-import common --hidden-import server_manager --hidden-import postprocess `
             @extra qwen_gui.py
