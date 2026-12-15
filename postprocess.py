@@ -229,3 +229,60 @@ def run(manifest, final_dir, cfg, lang="en"):
                 wavs[name].unlink(missing_ok=True)
     except Exception as e:
         post.say("fail", True, e=e)
+def run_live_lips(manifest, out_dir, final_dir, cfg, lang="en"):
+    if sys.platform != "win32" or not cfg.get("lips"):
+        return 0
+    post = Post(cfg, lang)
+    if not post.need(cfg.get("ck")):
+        return 0
+    out_dir, final_dir = Path(out_dir), Path(final_dir)
+    final_dir.mkdir(parents=True, exist_ok=True)
+    rel = Path("Sound") / "Voice" / final_dir.parent.name / final_dir.name
+    dest_root = Path(cfg["data_dir"]) if cfg.get("data_dir") else (BASE / "output")
+    dest = dest_root / rel
+    dest.mkdir(parents=True, exist_ok=True)
+
+    texts = {n: ln["text"] for n, ln in manifest.get("lines", {}).items()}
+    pending = {}
+    for n in texts:
+        if (final_dir / f"{n}.ffxanim").is_file() or (dest / f"{n}.ffxanim").is_file():
+            continue
+        for cand in (final_dir / f"{n}.wav", out_dir / f"{n}.wav"):
+            if cand.is_file() and cand.stat().st_size > 44:
+                pending[n] = cand
+                break
+    if not pending:
+        return 0
+
+    tmp = post.cache / "live_tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True, exist_ok=True)
+    post.cache.mkdir(parents=True, exist_ok=True)
+
+    prepared = {}
+    try:
+        import soundfile as sf
+        import numpy as np
+        for n, src in pending.items():
+            data, sr = sf.read(str(src), dtype="float32", always_2d=False)
+            if getattr(data, "ndim", 1) > 1:
+                data = data.mean(axis=1)
+            if sr != 32000 and len(data) > 0:
+                x_old = np.linspace(0.0, 1.0, num=len(data), endpoint=False)
+                x_new = np.linspace(0.0, 1.0, num=max(1, int(round(len(data) * 32000.0 / sr))), endpoint=False)
+                data = np.interp(x_new, x_old, data).astype(np.float32)
+            dst_wav = tmp / f"{n}_32k.wav"
+            sf.write(str(dst_wav), data, 32000, subtype="PCM_16")
+            prepared[n] = dst_wav
+    except Exception:
+        prepared = dict(pending)
+
+    made = post.lips(prepared, texts, rel, manifest["plugin"], manifest["voice_type"], tmp)
+    count = 0
+    for n, ffx in made.items():
+        if Path(ffx).is_file():
+            shutil.copy2(ffx, final_dir / f"{n}.ffxanim")
+            if dest.resolve() != final_dir.resolve():
+                shutil.copy2(ffx, dest / f"{n}.ffxanim")
+            count += 1
+    return count

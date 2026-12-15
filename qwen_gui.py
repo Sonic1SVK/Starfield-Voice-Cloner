@@ -2239,8 +2239,10 @@ class Main(QMainWindow):
                     pass
             try:
                 self.srv.setCreateProcessArgumentsModifier(no_console)
-            except Exception:
-                pass
+            except Exception as e:
+                if getattr(self, "_live_lips_err", None) != str(e):
+                    self._live_lips_err = str(e)
+                    print(f"[POST] Live lip-sync error: {e}", flush=True)
         sm.BACKEND_DIR.mkdir(parents=True, exist_ok=True)
         self.srv.start(cmd[0], cmd[1:])
         self.srv_timer.start(1000)
